@@ -7,3 +7,10 @@ services:
   # Tools are picked up through the mcp.tool tag of ToolInterface.
   SvenJuergens\T3McpAddons\:
     resource: '../Classes/*'
+
+  # A decorator, not 'disabled' in RequestMiddlewares.php: the switch is read
+  # on every request and needs no rebuild of the middleware stacks.
+  SvenJuergens\T3McpAddons\Middleware\McpEndpointSwitch:
+    decorates: Hn\McpServer\Middleware\McpServerMiddleware
+    arguments:
+      $mcpServerMiddleware: '@.inner'

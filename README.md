@@ -15,6 +15,9 @@ Workspace preview links come from the MCP server itself: `GetPage` and
 `WriteTable` and `ReadTable` return a `preview_url` for the record. The
 `GetPreviewLink` tool this add-on shipped up to version 0.5 is gone.
 
+The HTTP endpoint of the MCP server can be switched off without uninstalling
+anything, see [HTTP endpoint](#http-endpoint).
+
 ## MCP workspace
 
 Out of the box the MCP server works in the alphabetically first workspace the
@@ -59,6 +62,41 @@ through `ExtensionManagementUtility::addUserSetting()`
 (`Configuration/TCA/Overrides/be_users.php`). The choice is stored in
 `be_users.tx_t3mcpaddons_workspace`; run the database analyzer after
 installing.
+
+## HTTP endpoint
+
+Once installed, the MCP server answers `/mcp`, `/mcp_upload`, `/mcp_oauth/*`
+and the OAuth discovery URLs under `/.well-known/`. Without a valid token the
+tools stay hidden, but the answers still reveal an MCP server: `/mcp` replies
+with `401` and a `WWW-Authenticate` header pointing to the OAuth metadata,
+which `/.well-known/oauth-protected-resource/mcp` serves to anyone.
+
+The extension setting **HTTP endpoint** (`endpointEnabled`, on by default)
+switches all of these URLs off without uninstalling anything:
+
+* Switched off, TYPO3 handles them like any unknown URL: the error handling
+  of the site answers, usually with its 404 page.
+* MCP clients connected over HTTP stop working. Their tokens are kept:
+  switched on again, the same connections work again, unless their tokens
+  expired in the meantime (see the token lifetimes in the settings of the MCP
+  server). Then the user authorizes the client once more.
+* The backend module of the MCP server and the command `mcp:server` (stdio)
+  are not affected; the module keeps showing the endpoint URL.
+* The setting applies from the next request on, no cache flush is needed.
+
+Change it in the extension configuration of `t3_mcp_addons` or on the command
+line:
+
+```bash
+vendor/bin/typo3 configuration:set EXTENSIONS/t3_mcp_addons/endpointEnabled 0
+```
+
+How it works: a decorator of `Hn\McpServer\Middleware\McpServerMiddleware`
+(`Configuration/Services.yaml`) hands the request on to the next middleware
+when the endpoint is switched off. It depends on that class name: should a
+version of the MCP server rename it, building the DI container fails with a
+`ServiceNotFoundException` - at the latest on the first cache flush after the
+update - instead of the endpoint silently answering again.
 
 ## Results and errors
 

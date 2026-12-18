@@ -1,0 +1,2 @@
+# cat=mcp/endpoint; type=boolean; label=HTTP endpoint: Answer requests to /mcp, /mcp_upload, /mcp_oauth/* and the OAuth discovery URLs under /.well-known/. Switched off, TYPO3 handles these URLs like any unknown URL (404 page of the site), nothing reveals the MCP server. MCP clients connected over HTTP stop working until the endpoint is switched on again; their tokens are kept and work again unless they expired in the meantime. The command mcp:server (stdio) is not affected.
+endpointEnabled = 1
